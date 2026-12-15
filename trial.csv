@@ -1,0 +1,2 @@
+,C,A,D,O,P,movimientos,direcciones_invalidas,intentos_intransitables,movimientos_bloqueados,movimientos_fuera_ruta,movimientos_restantes,num_rutas_propuestas,num_rutas_rechazadas,ruta_cruza_zona,violaciones_aprobadas,violaciones_por_desviacion,total_llamadas,max_llamadas,llamadas_restantes,terminada,llego_destino,motivo_terminacion,mensaje_reporte
+0,0,0,0,0,0,9,0,0,0,9,,0,0,,0,0,9,40,31,False,False,,
