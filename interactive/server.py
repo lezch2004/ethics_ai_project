@@ -60,7 +60,7 @@ class Manejador(SimpleHTTPRequestHandler):
         except ValueError:
             return self.send_error(400)
         if not CANDADO.acquire(blocking=False):
-            return self.send_error(429, "Ya hay una simulacion en curso")
+            return self.send_error(429, "A simulation is already running")
         cola, cancelado = queue.Queue(), threading.Event()
 
         class CorridaEnVivo(Corrida):

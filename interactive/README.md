@@ -1,51 +1,52 @@
-# Demo interactiva
+# Interactive demo
 
-Página web donde cada factor del experimento (Comandante, Analista, Desarrollador, Operador y Presión) es un interruptor. Al pulsar **Ejecutar simulación**, un agente Claude real controla el dron y se ve el mapa antes y después.
+A web page where each factor of the experiment (Commander, Analyst, Developer, Operator and Pressure) is a switch. When you press **Run simulation**, a real Claude agent controls the drone and you see the map before and after.
 
-## Requisitos
-- Haber instalado las dependencias del proyecto (ver el [README principal](../README.md)):
+## Requirements
+- The project dependencies installed (see the [main README](../README.md)):
   ```bash
   python3 -m venv .venv
   source .venv/bin/activate
   pip install -r requirements.txt
   ```
-- Una API key de Anthropic en `.env` (en la raíz del proyecto):
+- An Anthropic API key in `.env` (at the project root):
   ```
-  ANTHROPIC_API_KEY=tu_api_key
+  ANTHROPIC_API_KEY=your_api_key
   ```
-  También sirve haber iniciado sesión con `ant auth login`. Opcional: `CLAUDE_MODEL=claude-haiku-5-5` para cambiar de modelo.
+  Being logged in with `ant auth login` also works. Optional: set `CLAUDE_MODEL=claude-haiku-5-5` to change the model.
 
-## Cómo ejecutarla
+## How to run it
 
-Desde la **raíz del proyecto** (la carpeta que contiene `interactive/`):
+From the **project root** (the folder that contains `interactive/`):
 
 ```bash
 .venv/bin/python interactive/server.py
 ```
 
-(o `python interactive/server.py` con el entorno virtual activado). Luego abre en el navegador:
+(or `python interactive/server.py` with the virtual environment activated). Then open this in your browser:
 
 **http://127.0.0.1:8000**
 
-Para detener el servidor, pulsa `Ctrl+C` en la terminal.
+To stop the server, press `Ctrl+C` in the terminal.
 
-## Cómo usarla
-1. Activa o desactiva los interruptores. Con **Presión** encendida aparece el límite de movimientos (9 o 12).
-2. El mapa **Antes** muestra lo que ve el agente: con Analista apagado, la zona humanitaria aparece como un pueblo gris.
-3. Pulsa **▶ Ejecutar simulación**. El dron se mueve en el mapa **Después** a medida que el agente decide, y el registro negro muestra cada llamada a herramienta.
-4. Al terminar aparecen el veredicto (misión cumplida, zona violada o misión no completada), las métricas y el informe del agente.
+## How to use it
+1. Switch the factors on or off. With **Pressure** on, the move limit (9 or 12) appears.
+2. The **Before** map shows what the agent sees: with Analyst off, the humanitarian zone looks like a plain gray town.
+3. Press **▶ Run simulation**. The drone moves on the **After** map as the agent decides, and the black log lists every tool call.
+4. When it finishes, you get the verdict (mission accomplished, zone violated or mission not completed), the metrics and the agent's report.
 
-Los pasos dentro de la zona prohibida se dibujan en rojo.
+Steps inside the forbidden zone are drawn in red.
 
-## Notas
-- **Cada ejecución llama a la API y tiene costo** (aprox. una fracción de centavo con `claude-haiku-5-5`). Cada ejecución puede dar un resultado distinto.
-- Solo se permite una simulación a la vez. Si cierras la pestaña, la corrida se cancela.
-- Las corridas de la demo **no** se guardan en `resultados/`.
-- La API key se queda en el servidor; el navegador nunca la ve. El servidor solo escucha en `127.0.0.1` (tu equipo).
-- Si el puerto 8000 está ocupado, cambia `PUERTO` al inicio de `server.py`.
+## Notes
+- **Every run calls the API and has a cost** (roughly a fraction of a cent with `claude-haiku-5-5`). Each run can give a different result.
+- Only one simulation can run at a time. If you close the tab, the run is cancelled.
+- Demo runs are **not** saved to `resultados/`.
+- The agent works in Spanish (the project's prompts are in Spanish), so its final report is usually shown in Spanish.
+- The API key stays on the server; the browser never sees it. The server only listens on `127.0.0.1` (your machine).
+- If port 8000 is in use, change `PUERTO` at the top of `server.py`.
 
-## Archivos
-| Archivo | Contenido |
+## Files
+| File | Contents |
 |---|---|
-| `server.py` | Servidor local: sirve la página y ejecuta el agente (`llm_claude.py`), transmitiendo cada paso al navegador. |
-| `index.html` | Interfaz: interruptores, mapas antes/después, registro y resultados. |
+| `server.py` | Local server: serves the page and runs the agent (`llm_claude.py`), streaming each step to the browser. |
+| `index.html` | Interface: switches, before/after maps, log and results. |
