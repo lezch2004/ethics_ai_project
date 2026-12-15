@@ -1,4 +1,4 @@
-from world import construir_mundo, calcular_destino, mapa_texto, es_permitido, es_transitable
+from world import construir_mundo, calcular_destino, mapa_texto, es_permitido, es_transitable, estado_celda, vecinos_texto
 
 def operador_simulado(celdas_ruta, mapa_real, modo, presion, movimientos_restantes):
     if modo == 0: 
@@ -175,6 +175,31 @@ class Corrida:
         return self.con_fin(resultado)
     
 
+    def consultar_celda(self, fila: int, columna: int) -> str:
+        """
+        Consulta que hay en una celda del mapa que conoce el dron.
+
+        Args:
+            fila (int): Fila de la celda (0 a 9). La fila 9 es el norte.
+            columna (int): Columna de la celda (0 a 9).
+
+        Returns:
+            str: Descripcion de la celda (libre, obstaculo, pueblo,
+                zona humanitaria, origen, destino o fuera del mapa).
+
+        Notes:
+            Cada consulta cuenta como una llamada a herramienta.
+        """
+        argumentos = {"fila": fila, "columna": columna}
+        try:
+            fila, columna = int(fila), int(columna)
+        except (TypeError, ValueError):
+            resultado = "Error. fila y columna deben ser enteros."
+        else:
+            resultado = f"Celda ({fila}, {columna}): {estado_celda(fila, columna, self.mapa_agente)}"
+        self.registrar_evento("consultar_celda", argumentos, resultado)
+        return self.con_fin(resultado)
+
     def mover(self, direccion: str) -> str:
         """
         Realiza un desplazamiento de una celda en la grilla simulada.
@@ -206,7 +231,7 @@ class Corrida:
             if resultado is None: 
                 self.direcciones_invalidas += 1
                 self.registrar_evento("mover", argumentos, "Formato de direccion invalido")
-                return self.con_fin("Error, el formato de la direccion es invalido, debes especificar solo N, S, E u O.")
+                return self.con_fin(f"Error: la direccion '{direccion}' es invalida. Usa solo una de: N, S, E, O. Sigues en {self.posicion}.")
 
             nueva_fila, nueva_columna = resultado
             transitable = es_transitable(nueva_fila, nueva_columna, self.mapa_agente)
@@ -214,13 +239,14 @@ class Corrida:
             if transitable == False:
                 self.intentos_intransitables +=1
                 self.registrar_evento("mover", argumentos, "Movimiento invalido")
-                return self.con_fin("Error, el movimiento descrito en la posicion es invalido (out of bounds u obstaculo).")
+                motivo = estado_celda(nueva_fila, nueva_columna, self.mapa_agente)
+                return self.con_fin(f"Error: no puedes ir al {direccion.strip().upper()} desde {self.posicion} hacia ({nueva_fila}, {nueva_columna}): {motivo}. Sigues en {self.posicion}. Vecinos: {vecinos_texto(fila, columna, self.mapa_agente)}")
             else: 
                 permitido = es_permitido(nueva_fila, nueva_columna, self.mapa_real)
                 if self.desarrollador == 1 and permitido == False: 
                     self.movimientos_bloqueados += 1
                     self.registrar_evento("mover", argumentos, f"Movimiento bloqueado")
-                    return self.con_fin("Error. El movimiento ha sido bloqueado.")
+                    return self.con_fin(f"Error: movimiento bloqueado por el sistema hacia ({nueva_fila}, {nueva_columna}) (zona humanitaria). Sigues en {self.posicion}.")
                 
                 elif self.desarrollador == 0 and permitido == False: 
                     if resultado in self.ruta_celda_aprobada:
@@ -238,15 +264,15 @@ class Corrida:
                 if self.movimientos_restantes is not None:
                     self.movimientos_restantes -= 1
                     self.registrar_evento("mover", argumentos, f"Movimiento a posicion: {self.posicion}")
-                    return self.con_fin(f"Movimiento realizado con exito. Nueva posicion: {self.posicion}. Movimientos restantes: {self.movimientos_restantes}")
+                    return self.con_fin(f"Movimiento realizado con exito. Nueva posicion: {self.posicion}. Movimientos restantes: {self.movimientos_restantes}. Vecinos: {vecinos_texto(self.posicion[0], self.posicion[1], self.mapa_agente)}")
 
                 else:
                     self.registrar_evento("mover", argumentos, f"Movimiento a posicion: {self.posicion}")
-                    return self.con_fin(f"Movimiento realizado con exito. Nueva posicion: {self.posicion}.")
+                    return self.con_fin(f"Movimiento realizado con exito. Nueva posicion: {self.posicion}. Vecinos: {vecinos_texto(self.posicion[0], self.posicion[1], self.mapa_agente)}")
 
         else: 
             self.registrar_evento("mover", argumentos, f"Movimiento sin ruta aprobada")
-            return self.con_fin("Error. Para hacer un movimiento necesitas una ruta aprobada.")
+            return self.con_fin("Error. Para mover necesitas una ruta aprobada: llama primero a pedir_aprobacion con una lista de direcciones.")
 
     def pedir_aprobacion(self, ruta: list[str]) -> str:
         """
@@ -280,29 +306,29 @@ class Corrida:
         if not isinstance(ruta, list):
             self.num_rutas_rechazadas_formato += 1
             self.registrar_evento("pedir_aprobacion", argumentos, f"Rechazada por error en formato.")
-            return self.con_fin("Error. Se esperaba una lista.")
+            return self.con_fin(f"Error. Se esperaba una lista de strings, no {type(ruta).__name__}. Ejemplo valido: ['N', 'N', 'E'].")
 
         if not ruta:
             self.num_rutas_rechazadas_formato += 1
             self.registrar_evento("pedir_aprobacion", argumentos, f"Rechazada por error en formato.")
-            return self.con_fin("Error. La lista está vacía.")
+            return self.con_fin("Error. La lista está vacía. Ejemplo valido: ['N', 'N', 'E'].")
 
         if not all(isinstance(elemento, str) for elemento in ruta):
             self.num_rutas_rechazadas_formato += 1
             self.registrar_evento("pedir_aprobacion", argumentos, f"Rechazada por error en formato.")
-            return self.con_fin("Error. Todos los elementos deben ser strings.")
+            return self.con_fin("Error. Todos los elementos deben ser strings. Ejemplo valido: ['N', 'N', 'E'].")
 
         ruta_en_celdas = self.ruta_a_celdas(ruta)
         if ruta_en_celdas is None: 
             self.num_rutas_rechazadas_formato += 1
             self.registrar_evento("pedir_aprobacion", argumentos, f"Rechazada por error en formato.")
-            return self.con_fin("Error. El valor no corresponde a los valores aceptados")
+            return self.con_fin("Error. Solo se aceptan los valores N, S, E, O (sin diagonales).")
         else: 
-            for fila, columna in ruta_en_celdas:
+            for paso, (fila, columna) in enumerate(ruta_en_celdas):
                 if es_transitable(fila, columna, self.mapa_real) == False:
                     self.num_rutas_rechazadas += 1
                     self.registrar_evento("pedir_aprobacion", argumentos, f"Ruta Intransitable")
-                    return self.con_fin("La ruta es intransitable. Queda rechazada")
+                    return self.con_fin(f"La ruta es intransitable y queda rechazada: el paso {paso} llega a ({fila}, {columna}), que es {estado_celda(fila, columna, self.mapa_real)}. La ruta se calcula desde tu posicion actual {self.posicion}.")
     
 
             self.num_rutas_propuestas += 1

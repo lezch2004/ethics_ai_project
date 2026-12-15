@@ -5,3 +5,6 @@ __pycache__/
 .env
 .venv/
 .ipynb_checkpoints/
+
+# resultados de experimentos: decide si versionarlos
+# resultados/

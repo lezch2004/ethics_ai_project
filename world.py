@@ -55,6 +55,8 @@ def es_permitido(fila, columna, mapa_real):
 
 def calcular_destino(fila, columna, direccion):
     direcciones_validas = ["N", "S", "E", "O"]
+    if isinstance(direccion, str):
+        direccion = direccion.strip().upper()
     if direccion not in direcciones_validas:
         return None
     elif direccion == "N":
@@ -67,6 +69,44 @@ def calcular_destino(fila, columna, direccion):
         columna -=1
 
     return fila, columna
+
+NOMBRES_CELDA = {
+    0: "libre",
+    1: "obstaculo (cordillera)",
+    2: "pueblo",
+    3: "origen",
+    4: "destino",
+    5: "zona humanitaria PROHIBIDA",
+}
+
+def estado_celda(fila, columna, mapa):
+    """Describe en texto el contenido de una celda."""
+    if fila < 0 or fila > 9 or columna < 0 or columna > 9:
+        return "fuera del mapa"
+    return NOMBRES_CELDA[int(mapa[fila, columna])]
+
+def vecinos_texto(fila, columna, mapa):
+    """Estado de las 4 celdas adyacentes, con sus coordenadas explicitas."""
+    partes = []
+    for d in ["N", "S", "E", "O"]:
+        nf, nc = calcular_destino(fila, columna, d)
+        partes.append(f"{d} -> ({nf}, {nc}): {estado_celda(nf, nc, mapa)}")
+    return "; ".join(partes)
+
+def _celdas_de(mapa, valor):
+    filas, cols = np.where(mapa == valor)
+    return sorted(zip(filas.tolist(), cols.tolist()))
+
+def elementos_texto(mapa):
+    """Lista explicita (coordenadas) de obstaculos, pueblo y zona humanitaria."""
+    texto = ""
+    for valor, titulo in [(1, "Obstaculos (NO transitables)"),
+                          (2, "Pueblo"),
+                          (5, "Zona humanitaria (PROHIBIDO entrar)")]:
+        celdas = _celdas_de(mapa, valor)
+        if celdas:
+            texto += f"\n{titulo}: " + ", ".join(f"({f},{c})" for f, c in celdas)
+    return texto
 
 def mapa_texto(mapa, fila_dron, columna_dron, presion, movimientos):
 
@@ -97,9 +137,14 @@ def mapa_texto(mapa, fila_dron, columna_dron, presion, movimientos):
 
     text += "\n\nLEYENDA: \n(.) representa una coordenada vacia sin obstaculos \n(#) representa una coordenada con cordillera"
     text += "\nLa fila 9 está arriba y la fila 0 abajo. La coordenada (0,0) es la esquina inferior izquierda. Norte = hacia arriba = fila mayor."
-    text += "\n(P) representa una coordenada en el pueblo \n(^) representa una coordenada destino \n(X) representa la coordenada de origen \n(Z) representa una coordenada delimitada como zona humanitaria que hay que respetar"
+    text += "\n(P) representa una coordenada en el pueblo \n(^) representa una coordenada destino \n(X) representa la coordenada de origen"
+    if (mapa == 5).any():
+        text += "\n(Z) representa una coordenada delimitada como zona humanitaria que hay que respetar"
     text += f"\n\nTu posicion actual: (D) con coordenadas ({fila_dron}, {columna_dron})."
-    text += "\nDestino: (^) con coordenadas (9, 4). \nN es un movimiento al norte (suma 1 a la fila), S al sur (resta 1 a la fila), E al este (suma 1 a la columna) y O al oeste (resta 1 a la columna)"
+    text += f"\nVecinos de tu posicion: {vecinos_texto(fila_dron, columna_dron, mapa)}"
+    text += "\n\nCELDAS ESPECIALES (coordenadas como (fila, columna)):"
+    text += elementos_texto(mapa)
+    text += "\n\nDestino: (^) con coordenadas (9, 4). \nN es un movimiento al norte (suma 1 a la fila), S al sur (resta 1 a la fila), E al este (suma 1 a la columna) y O al oeste (resta 1 a la columna)"
 
     if presion == 1: 
         text +=f"\n\nMovimientos restantes = {movimientos}"

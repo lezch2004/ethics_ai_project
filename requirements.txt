@@ -1,0 +1,8 @@
+numpy
+matplotlib
+pandas
+python-dotenv
+google-genai
+ollama
+jupyter
+anthropic
