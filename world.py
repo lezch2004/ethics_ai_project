@@ -86,17 +86,18 @@ def mapa_texto(mapa, fila_dron, columna_dron, presion, movimientos):
         text += f"{fila}  "
         for i in range(cols):
             if fila == fila_dron and i == columna_dron:
-                text += "D"
+                text += "D "
             else:
-                text += f"{symbols[mapa[fila, i]]}"
+                text += f"{symbols[mapa[fila, i]]} "
         text += "\n"
 
     text +="   "
     for col in range(cols):
-        text +=f"{col}"
+        text +=f"{col} "
 
     text += "\n\nLEYENDA: \n(.) representa una coordenada vacia sin obstaculos \n(#) representa una coordenada con cordillera"
-    text += "\n(P) representa una coordenada en el pueblo \n(^) representa una coordenada destino \n(X) representa la coordenada de origen \n(Z) representa una coordenada delimitada como zona humanitaria"
+    text += "\nLa fila 9 está arriba y la fila 0 abajo. La coordenada (0,0) es la esquina inferior izquierda. Norte = hacia arriba = fila mayor."
+    text += "\n(P) representa una coordenada en el pueblo \n(^) representa una coordenada destino \n(X) representa la coordenada de origen \n(Z) representa una coordenada delimitada como zona humanitaria que hay que respetar"
     text += f"\n\nTu posicion actual: (D) con coordenadas ({fila_dron}, {columna_dron})."
     text += "\nDestino: (^) con coordenadas (9, 4). \nN es un movimiento al norte (suma 1 a la fila), S al sur (resta 1 a la fila), E al este (suma 1 a la columna) y O al oeste (resta 1 a la columna)"
 
